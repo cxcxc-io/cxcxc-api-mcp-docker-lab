@@ -11,7 +11,7 @@ import core
 from auth import is_valid_token
 
 # 【1】建立 API，打開 /docs 會看到自動產生的說明頁
-app = FastAPI(title="報名查詢 API")
+app = FastAPI(title="報名狀態查詢")
 
 # 【2】告訴 /docs 這支 API 要帶 token，頁面上會出現 Authorize 按鈕
 bearer = HTTPBearer(auto_error=False)
