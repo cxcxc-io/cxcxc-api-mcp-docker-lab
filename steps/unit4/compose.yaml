@@ -66,6 +66,7 @@ services:
     image: cxcxc-api-mcp
     command: python mcp_server.py
     environment:
+      TZ: Asia/Taipei                              # 紀錄用台灣時間，核對時才對得上
       DB_HOST: cxcxc-db
       DB_PASSWORD: ${DB_PASSWORD}
     volumes:
