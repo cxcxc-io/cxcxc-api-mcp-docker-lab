@@ -8,14 +8,15 @@
 
 1. 按右上角 **Use this template** → **Create a new repository**，建立你自己的 repo。
 2. 在你的 repo 按 **Code** → **Codespaces** → **Create codespace on main**。
-3. 在終端機執行：
+3. 第一次打開會問「您是否信任此資料夾中檔案的作者？」，按 **信任資料並繼續**，終端機才能使用。
+4. 在終端機執行：
 
 ```
 cp .env.example .env
 docker compose up -d
 ```
 
-第一次要下載和打包，需要等幾分鐘。用 `docker compose ps` 看狀態，四個服務都是 `Up` 就好了。
+第一次要下載和打包，大約等 2 分鐘。用 `docker compose ps` 看狀態，四個服務都是 `Up` 就好了。
 
 | 服務 | 做什麼 | 怎麼打開 |
 |---|---|---|
