@@ -13,7 +13,8 @@ from mcp.client.streamable_http import streamable_http_client
 
 API_URL = os.environ.get("API_URL", "http://cxcxc-api:8000")
 MCP_URL = os.environ.get("MCP_URL", "http://localhost:8001/mcp")
-HEADERS = {"Authorization": f"Bearer {os.environ.get('API_TOKEN', '')}"}
+API_TOKEN = os.environ.get("API_TOKEN", "")
+HEADERS = {"Authorization": f"Bearer {API_TOKEN}"} if API_TOKEN else {}
 
 
 async def main() -> None:
@@ -33,7 +34,9 @@ async def main() -> None:
     # 【3】兩邊都呼叫 core.py，答案應該一樣
     print("兩邊一樣嗎？", "一樣" if api_answer == mcp_answer else "不一樣，請檢查")
 
-    # 【4】不帶 token 再試一次，應該都被擋下
+    # 【4】設定 token 之後才檢查：不帶 token 再試一次，應該都被擋下
+    if not API_TOKEN:
+        return
     async with httpx2.AsyncClient() as stranger:
         print("不帶 token，REST API 回：", (await stranger.get(f"{API_URL}/signups/A001")).status_code)
         print("不帶 token，MCP 回：", (await stranger.post(MCP_URL, json={})).status_code)

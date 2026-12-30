@@ -1,0 +1,50 @@
+"""
+閱讀順序：第 4 個（上一個：api.py）
+這個檔做什麼：給 AI 用的入口（MCP 伺服器）
+怎麼讀：從【1】照順序往下讀，可以和 api.py 對照，兩邊都呼叫 core.get_signup
+
+注意：這個檔不能取名 mcp.py，會和 MCP 的套件撞名
+"""
+
+import logging
+import sys
+
+from mcp.server import MCPServer
+
+import core
+
+# 【1】每次 AI 呼叫工具，都留下一筆紀錄在 logs/mcp.log
+# 為什麼：AI 的回答看起來合理，不代表它真的查過，有紀錄才能確認
+# 為什麼不用 print：stdio 模式靠標準輸出和 AI 工具傳訊息，print 會混進去
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(message)s",
+    handlers=[logging.FileHandler("logs/mcp.log", encoding="utf-8"), logging.StreamHandler(sys.stderr)],
+)
+log = logging.getLogger("cxcxc-mcp")
+
+# 【2】建立 MCP 伺服器
+mcp = MCPServer("cxcxc-signup")
+
+
+# 【3】把查詢功能變成 AI 可以用的工具
+# 為什麼說明要寫清楚：AI 是讀下面這段文字，決定什麼時候用、要帶什麼參數
+@mcp.tool()
+def get_signup(code: str) -> dict[str, str]:
+    """用報名編號查詢課程報名狀態。使用者問「錄取了嗎」「報名狀態」時使用。code 是報名編號，例如 A001。"""
+    # 【4】和 api.py 一樣，規則交給 core.py
+    result = core.get_signup(code)
+    log.info("工具 get_signup 被呼叫：code=%s，結果=%s", code, result["status"] if result else "查無資料")
+    if result is None:
+        return {"code": code, "message": "找不到這個報名編號"}
+    return result
+
+
+# 【5】同一個工具，兩種連線方式
+if __name__ == "__main__":
+    if "stdio" in sys.argv:
+        # 【6】stdio：AI 工具在同一台電腦直接啟動這支程式，不經過網路
+        mcp.run()
+    else:
+        # 【7】Streamable HTTP：AI 工具透過網路連進來，網址是 /mcp
+        mcp.run("streamable-http", host="0.0.0.0", port=8001)

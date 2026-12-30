@@ -1,0 +1,88 @@
+# 這個檔做什麼：一個指令把四個服務一起開起來
+# 怎麼讀：從【1】照順序往下讀，先看資料庫，再看使用資料庫的服務
+
+# 專案名稱，網路和 volume 的名稱都會帶 cxcxc
+name: cxcxc
+
+services:
+  # 【1】資料庫：存報名資料
+  cxcxc-db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: signup                          # 第一次啟動時自動建立的資料庫
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?請先執行 cp .env.example .env}
+    volumes:
+      - db-data:/var/lib/postgresql                # 資料放在 volume，容器刪掉資料還在
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro   # 第一次啟動時自動執行
+    healthcheck:                                   # 每 5 秒問一次：可以連線了嗎？
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d signup"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    # 沒有寫 ports：只有同一組服務連得到，外面連不進來
+
+  # 【2】pgAdmin：用網頁查看和修改資料，打開 5050 埠
+  # 免登入是為了方便學習。正式環境一定要設密碼，也不要對外開放
+  cxcxc-pgadmin:
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cxcxc.io        # 映像檔規定要填，免登入時用不到
+      PGADMIN_DEFAULT_PASSWORD: not-used
+      PGADMIN_CONFIG_SERVER_MODE: "False"          # 免登入
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: "1"       # Codespaces 會轉送網址，少了這行畫面會空白
+      PGPASS_FILE: /pgpass                         # 資料庫密碼檔，連線時不用再輸入
+    configs:
+      - source: pgpass
+        target: /pgpass
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro     # 先設好的資料庫連線
+    ports:
+      - "5050:80"
+    depends_on:
+      cxcxc-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 【3】REST API：給人和程式用，打開 8000 埠
+  cxcxc-api:
+    build: .                                       # 用這個資料夾的 Dockerfile 打包
+    image: cxcxc-api-mcp
+    environment:
+      DB_HOST: cxcxc-db                            # 用服務名稱找資料庫，不是 localhost
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "8000:8000"
+    depends_on:
+      cxcxc-db:
+        condition: service_healthy                 # 等資料庫可以連線了才啟動
+    restart: unless-stopped
+
+  # 【4】MCP：給 AI 用，打開 8001 埠
+  # 和 REST API 用同一個映像檔，只有啟動指令不同
+  cxcxc-mcp:
+    build: .
+    image: cxcxc-api-mcp
+    command: python mcp_server.py
+    environment:
+      DB_HOST: cxcxc-db
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./logs:/app/logs                           # 紀錄放在專案的 logs 資料夾，直接打開就能看
+    ports:
+      - "8001:8001"
+    depends_on:
+      cxcxc-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+# 【5】資料庫的資料放這裡
+volumes:
+  db-data:
+
+# 【6】pgAdmin 用的密碼檔，內容從 .env 帶入
+# 格式：主機:埠:資料庫:帳號:密碼
+configs:
+  pgpass:
+    content: "cxcxc-db:5432:*:postgres:${DB_PASSWORD}"

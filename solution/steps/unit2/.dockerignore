@@ -1,0 +1,5 @@
+# 打包映像檔時不要放進去
+.env
+.git
+logs
+__pycache__

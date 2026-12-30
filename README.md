@@ -6,17 +6,32 @@
 
 ## 開始
 
-1. 按右上角 **Use this template** → **Create a new repository**，建立你自己的 repo。
+1. 按右上角 **Use this template** → **Create a new repository**，可見度選 **Public**，建立你自己的 repo。
 2. 在你的 repo 按 **Code** → **Codespaces** → **Create codespace on main**。
 3. 第一次打開會問「您是否信任此資料夾中檔案的作者？」，按 **信任資料並繼續**，終端機才能使用。
-4. 在終端機執行：
+4. 跟著影片，一個單元加幾個檔案。每個單元要用的檔案都在 `solution/steps/`，從那裡複製。
+
+## 一開始有什麼
+
+| 檔案 | 用途 |
+|---|---|
+| `data.py` | 三筆假的報名資料，從這裡開始讀 |
+| `requirements.txt` | 要安裝的套件 |
+| `init.sql`、`pgadmin/` | 單元 3 用到：自動匯入假資料、pgAdmin 的連線設定 |
+| `check.py` | 單元 4 用到：檢查兩個入口的答案是否一樣 |
+| `solution/` | 全部做完的樣子，卡住時對照用 |
+| `solution/steps/` | 每個單元要加或要換的檔案 |
+
+## 想直接看完整版
+
+在專案最外層執行，會蓋掉你自己寫的檔案：
 
 ```
-cp .env.example .env
-docker compose up -d
+cp solution/*.py solution/Dockerfile solution/compose.yaml solution/requirements.txt solution/.mcp.json .
+cp solution/.env.example .env
+docker compose up -d --build
+docker compose exec cxcxc-mcp python check.py
 ```
-
-第一次要下載和打包，大約等 2 分鐘。用 `docker compose ps` 看狀態，四個服務都是 `Up` 就好了。
 
 | 服務 | 做什麼 | 怎麼打開 |
 |---|---|---|
@@ -25,17 +40,9 @@ docker compose up -d
 | `cxcxc-pgadmin` | 用網頁查看和修改資料，免登入 | 5050 埠 |
 | `cxcxc-db` | 存報名資料，第一次啟動就自動匯入假資料 | 不對外開放 |
 
-確認整套都正常：
-
-```
-docker compose exec cxcxc-mcp python check.py
-```
-
-在 `/docs` 試查詢時，先按右上角 **Authorize**，貼上 `.env` 裡 `API_TOKEN` 的值。
-
 ## 從哪裡開始讀程式
 
-照這個順序讀。每個檔案開頭會寫它是第幾個、下一個接哪裡；檔案裡的【1】【2】【3】是閱讀步驟，註解說明為什麼這樣寫。
+全部做完之後，照這個順序讀。每個檔案開頭會寫它是第幾個、下一個接哪裡；檔案裡的【1】【2】【3】是閱讀步驟，註解說明為什麼這樣寫。
 
 | 順序 | 檔案 | 負責什麼 |
 |---|---|---|
@@ -99,6 +106,6 @@ AI ─────→ mcp_server.py ┘
 
 - pgAdmin 免登入：任何人連得到就能改資料。正式環境要設密碼，也不要對外開放。
 - 用 `http://` 傳 token：傳送過程沒有加密。正式環境要用 HTTPS。
-- `.env.example` 的密碼和 token 是公開的：放上 EC2 前，請把 `API_TOKEN` 換成自己的。
+- `.env.example` 的密碼和 `solution/.env.example` 的 token 是公開的：放上 EC2 前，請把 `API_TOKEN` 換成自己產生的。
 
 裡面的報名資料都是假的，請不要放進真實的個人資料。用完 EC2 記得終止，才不會繼續計費。
