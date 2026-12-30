@@ -1,0 +1,16 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "報名資料庫",
+      "Group": "Servers",
+      "Host": "cxcxc-db",
+      "Port": 5432,
+      "MaintenanceDB": "signup",
+      "Username": "postgres",
+      "ConnectionParameters": {
+        "sslmode": "prefer",
+        "passfile": "/var/lib/pgadmin/.pgpass"
+      }
+    }
+  }
+}

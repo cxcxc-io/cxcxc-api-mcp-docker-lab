@@ -1,0 +1,7 @@
+# 密碼和 token 不進 Git
+.env
+
+# 執行時產生的檔案
+logs/*
+!logs/.gitkeep
+__pycache__/
