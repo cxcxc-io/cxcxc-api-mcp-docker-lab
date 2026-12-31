@@ -22,6 +22,8 @@ logging.basicConfig(
     handlers=[logging.FileHandler("logs/mcp.log", encoding="utf-8"), logging.StreamHandler(sys.stderr)],
 )
 log = logging.getLogger("cxcxc-mcp")
+# 為什麼：MCP 套件每次連線也會寫一行，關掉之後，最後一行就是最近一次查詢
+logging.getLogger("mcp").setLevel(logging.WARNING)
 
 # 【2】建立 MCP 伺服器
 mcp = MCPServer("cxcxc-signup")

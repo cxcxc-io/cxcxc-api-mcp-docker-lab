@@ -7,6 +7,7 @@
 """
 
 import logging
+import os
 import sys
 
 import uvicorn
@@ -24,9 +25,12 @@ logging.basicConfig(
     handlers=[logging.FileHandler("logs/mcp.log", encoding="utf-8"), logging.StreamHandler(sys.stderr)],
 )
 log = logging.getLogger("cxcxc-mcp")
+# 為什麼：MCP 套件每次連線也會寫一行，關掉之後，最後一行就是最近一次查詢
+logging.getLogger("mcp").setLevel(logging.WARNING)
 
-# 【2】建立 MCP 伺服器
-mcp = MCPServer("cxcxc-signup")
+# 【2】建立 MCP 伺服器，名字從環境變數拿
+# 為什麼：AI 靠這個名字分辨是哪一台。兩組名字一樣時，AI 會找不到別組的工具
+mcp = MCPServer(os.environ.get("MCP_NAME", "cxcxc-signup"))
 
 
 # 【3】把查詢功能變成 AI 可以用的工具

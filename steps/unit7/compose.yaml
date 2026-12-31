@@ -72,6 +72,7 @@ services:
       DB_HOST: cxcxc-db
       DB_PASSWORD: ${DB_PASSWORD}
       API_TOKEN: ${API_TOKEN}
+      MCP_NAME: ${MCP_NAME:-cxcxc-signup}          # 和別組交換時，在 .env 換成自己的組名
     volumes:
       - ./logs:/app/logs                           # 紀錄放在專案的 logs 資料夾，直接打開就能看
     ports:
