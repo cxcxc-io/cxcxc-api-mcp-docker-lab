@@ -5,6 +5,7 @@
 """
 
 import asyncio
+import json
 
 import httpx2
 from mcp import Client
@@ -23,7 +24,13 @@ async def main() -> None:
         tools = await client.list_tools()
         print("MCP 工具：", [tool.name for tool in tools.tools])
         result = await client.call_tool("count_waitlist", {"course": COURSE})
-        mcp_answer = result.structured_content
+        # 工具執行失敗時，內容是錯誤訊息，不是答案，先印出來看
+        if result.is_error:
+            print("MCP 工具執行失敗：", result.content[0].text)
+            mcp_answer = None
+        else:
+            # 為什麼讀文字內容：不管回傳型別怎麼寫，答案都會放在這裡
+            mcp_answer = json.loads(result.content[0].text)
     print("MCP：", mcp_answer)
 
     # 【3】規則只寫在 core.py 一次，兩邊的答案就會一樣
