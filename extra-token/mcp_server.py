@@ -1,5 +1,5 @@
 """
-閱讀順序：第 4 個（上一個：api.py，下一個：auth.py）
+選讀：加上 token 檢查的 mcp_server.py，和原本的對照著看
 這個檔做什麼：給 AI 用的入口（MCP 伺服器）
 怎麼讀：從【1】照順序往下讀，可以和 api.py 對照，兩邊都呼叫 core.get_signup
 

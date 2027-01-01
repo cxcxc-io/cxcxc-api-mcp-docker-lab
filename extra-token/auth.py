@@ -1,5 +1,5 @@
 """
-閱讀順序：第 5 個（上一個：mcp_server.py，下一個：Dockerfile）
+選讀：token 版才有的檔案，先讀這個，再看 api.py 和 mcp_server.py 怎麼用它
 這個檔做什麼：檢查 token，REST API 和 MCP 共用
 怎麼讀：先讀【1】【2】，知道怎麼判斷 token；【3】之後是 MCP 用的門口檢查
 """

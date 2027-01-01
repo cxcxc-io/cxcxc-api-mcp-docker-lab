@@ -1,5 +1,5 @@
 """
-閱讀順序：第 4 個（上一個：api.py，下一個：auth.py）
+閱讀順序：第 4 個（上一個：api.py，下一個：Dockerfile）
 這個檔做什麼：給 AI 用的入口（MCP 伺服器）
 怎麼讀：從【1】照順序往下讀，可以和 api.py 對照，兩邊都呼叫 core.get_signup
 
@@ -10,11 +10,9 @@ import logging
 import os
 import sys
 
-import uvicorn
 from mcp.server import MCPServer
 
 import core
-from auth import TokenGuard
 
 # 【1】每次 AI 呼叫工具，都留下一筆紀錄在 logs/mcp.log
 # 為什麼：AI 的回答看起來合理，不代表它真的查過，有紀錄才能確認
@@ -53,6 +51,4 @@ if __name__ == "__main__":
         mcp.run()
     else:
         # 【7】Streamable HTTP：AI 工具透過網路連進來，網址是 /mcp
-        # 為什麼包一層 TokenGuard：放上網路後任何人都連得到，要先檢查 token
-        app = mcp.streamable_http_app(host="0.0.0.0")
-        uvicorn.run(TokenGuard(app), host="0.0.0.0", port=8001)
+        mcp.run("streamable-http", host="0.0.0.0", port=8001)

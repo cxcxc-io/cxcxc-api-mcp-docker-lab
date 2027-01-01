@@ -1,4 +1,4 @@
-# 閱讀順序：第 6 個（上一個：auth.py，下一個：init.sql）
+# 閱讀順序：第 5 個（上一個：mcp_server.py，下一個：init.sql）
 # 這個檔做什麼：把 Python、套件和程式打包成一個映像檔，REST API 和 MCP 共用
 
 # 【1】從已經裝好 Python 3.12 的映像檔開始

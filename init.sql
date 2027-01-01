@@ -1,4 +1,4 @@
--- 閱讀順序：第 7 個（上一個：Dockerfile，下一個：compose.yaml）
+-- 閱讀順序：第 6 個（上一個：Dockerfile，下一個：compose.yaml）
 -- 這個檔做什麼：資料庫第一次啟動時，自動建立資料表、匯入假資料
 -- 注意：只在資料庫是空的時候執行。改了內容，要先 docker compose down -v 再啟動，
 --       手動改過的資料也會一起消失

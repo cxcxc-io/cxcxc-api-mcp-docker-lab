@@ -1,3 +1,4 @@
+# 閱讀順序：第 7 個（上一個：init.sql，下一個：.mcp.json）
 # 這個檔做什麼：一個指令把四個服務一起開起來
 # 怎麼讀：從【1】照順序往下讀，先看資料庫，再看使用資料庫的服務
 
@@ -48,7 +49,7 @@ services:
   # 【3】REST API：給人和程式用，打開 8000 埠
   cxcxc-api:
     build: .                                       # 用這個資料夾的 Dockerfile 打包
-    image: cxcxc-api-mcp
+    image: ${DOCKERHUB_USER:-cxcxc}/cxcxc-api-mcp   # 誰的／叫什麼
     environment:
       DB_HOST: cxcxc-db                            # 用服務名稱找資料庫，不是 localhost
       DB_PASSWORD: ${DB_PASSWORD}
@@ -63,12 +64,13 @@ services:
   # 和 REST API 用同一個映像檔，只有啟動指令不同
   cxcxc-mcp:
     build: .
-    image: cxcxc-api-mcp
+    image: ${DOCKERHUB_USER:-cxcxc}/cxcxc-api-mcp   # 誰的／叫什麼
     command: python mcp_server.py
     environment:
       TZ: Asia/Taipei                              # 紀錄用台灣時間，核對時才對得上
       DB_HOST: cxcxc-db
       DB_PASSWORD: ${DB_PASSWORD}
+      MCP_NAME: ${MCP_NAME:-cxcxc-signup}          # 和別組交換時，用自己的組名才分得出來
     volumes:
       - ./logs:/app/logs                           # 紀錄放在專案的 logs 資料夾，直接打開就能看
     ports:

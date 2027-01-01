@@ -15,7 +15,7 @@
 cp -r steps/unit0/. .
 ```
 
-程式不用自己打。你要動手的是把它們組成一套服務：開起來、接起來、搬上雲端、驗證。單元 1 沒有新檔案，不用執行。
+程式不用自己打。你要動手的是把它們組成一套服務：開起來、接起來、搬上雲端、驗證。
 
 帶檔案進來會蓋掉同名的檔案。做過實作題、改過程式的人，先 `git commit`，再帶進來，之後把自己的修改加回去。
 
@@ -27,9 +27,10 @@ cp -r steps/unit0/. .
 | `prompts.md` | 每個單元可以貼給 AI 的 prompt 和對照重點 |
 | `data.py` | 三筆假的報名資料，從這裡開始讀 |
 | `requirements.txt` | 要安裝的套件 |
-| `init.sql`、`pgadmin/` | 單元 3 用到：自動匯入假資料、pgAdmin 的連線設定 |
-| `check.py` | 單元 4 用到：檢查兩個入口的答案是否一樣 |
+| `init.sql`、`pgadmin/` | 單元 2 用到：自動匯入假資料、pgAdmin 的連線設定 |
+| `check.py` | 單元 3 用到：檢查兩個入口的答案是否一樣 |
 | `solution/` | 全部做完的樣子，卡住時對照用 |
+| `extra-token/` | 選讀：替服務加上 token，正式上線前要做的事 |
 
 ## 想直接看完整版
 
@@ -59,12 +60,11 @@ docker compose exec cxcxc-mcp python check.py
 | 2 | `core.py` | 查詢規則，只寫這一份 |
 | 3 | `api.py` | 給人和程式用的入口 |
 | 4 | `mcp_server.py` | 給 AI 用的入口 |
-| 5 | `auth.py` | 檢查 token，兩個入口共用 |
-| 6 | `Dockerfile` | 怎麼打包成映像檔 |
-| 7 | `init.sql` | 建立資料表、匯入假資料 |
-| 8 | `compose.yaml` | 怎麼一次開起整套服務 |
-| 9 | `.mcp.json` | AI 工具怎麼連上來（說明在下面） |
-| 10 | `check.py` | 檢查兩個入口的答案是否一樣 |
+| 5 | `Dockerfile` | 怎麼打包成映像檔 |
+| 6 | `init.sql` | 建立資料表、匯入假資料 |
+| 7 | `compose.yaml` | 怎麼一次開起整套服務 |
+| 8 | `.mcp.json` | AI 工具怎麼連上來（說明在下面） |
+| 9 | `check.py` | 檢查兩個入口的答案是否一樣 |
 
 一次查詢會這樣走：
 
@@ -87,22 +87,19 @@ AI ─────→ mcp_server.py ┘
 
 服務要先用 `docker compose up -d` 開起來，AI 工具才連得上。AI 有沒有真的查過，看 `logs/mcp.log`。
 
-服務放上 EC2 之後，改用網址連線，在 `mcpServers` 裡加上這一段：
+服務放上 EC2 之後，改用網址連線：
 
 ```json
-"cxcxc-signup-ec2": {
+"cxcxc-signup": {
   "type": "http",
-  "url": "http://你的EC2公開IP:8001/mcp",
-  "headers": { "Authorization": "Bearer ${API_TOKEN}" }
+  "url": "http://你的EC2公開IP:8001/mcp"
 }
 ```
 
-`${API_TOKEN}` 會從環境變數讀取，不要把 token 直接寫進這個檔案。
-
-和別組交換服務時，兩組的 MCP 不能同名，不然 AI 會找不到別組的工具。在主機的 `.env` 加一行，換成自己的組名，再重新啟動：
+和別組交換服務時，兩組的 MCP 不能同名，不然 AI 會找不到別組的工具。在主機的 `.env` 加一行，換成自己的組名，再啟動：
 
 ```
-MCP_NAME=group-b-signup
+MCP_NAME=group-a-signup
 ```
 
 ## 常用指令
@@ -119,8 +116,8 @@ MCP_NAME=group-b-signup
 
 這個環境是為了方便學習，下面幾件事不要照搬到正式環境：
 
+- 沒有 token：知道網址的人都查得到。正式環境要先驗證身分，做法看 `extra-token/`。
+- 用 `http://` 連線：傳送過程沒有加密。正式環境要用 HTTPS。
 - pgAdmin 免登入：任何人連得到就能改資料。正式環境要設密碼，也不要對外開放。
-- 用 `http://` 傳 token：傳送過程沒有加密。正式環境要用 HTTPS。
-- `.env.example` 的密碼和 `solution/.env.example` 的 token 是公開的：放上 EC2 前，請把 `API_TOKEN` 換成自己產生的。
 
 裡面的報名資料都是假的，請不要放進真實的個人資料。用完 EC2 記得終止，才不會繼續計費。

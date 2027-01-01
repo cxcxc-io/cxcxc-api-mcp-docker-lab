@@ -1,5 +1,5 @@
 """
-閱讀順序：第 10 個，也是最後一個（上一個：.mcp.json）
+閱讀順序：第 9 個，也是最後一個（上一個：.mcp.json）
 這個檔做什麼：檢查 REST API 和 MCP 是不是都查得到、答案一不一樣
 怎麼執行：docker compose exec cxcxc-mcp python check.py
 """
@@ -34,7 +34,7 @@ async def main() -> None:
     # 【3】兩邊都呼叫 core.py，答案應該一樣
     print("兩邊一樣嗎？", "一樣" if api_answer == mcp_answer else "不一樣，請檢查")
 
-    # 【4】設定 token 之後才檢查：不帶 token 再試一次，應該都被擋下
+    # 【4】選讀的 token 版才會用到：不帶 token 再試一次，應該都被擋下
     if not API_TOKEN:
         return
     async with httpx2.AsyncClient() as stranger:
