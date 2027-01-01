@@ -14,21 +14,24 @@ from mcp.server import MCPServer
 
 import core
 
-# 【1】每次 AI 呼叫工具，都留下一筆紀錄在 logs/mcp.log
+# 【1】每次 AI 呼叫工具，都留下一筆紀錄在 logs/mcp.log，只記時分秒
 # 為什麼：AI 的回答看起來合理，不代表它真的查過，有紀錄才能確認
 # 為什麼不用 print：stdio 模式靠標準輸出和 AI 工具傳訊息，print 會混進去
+# 伺服器的名字從環境變數拿，寫進每一行紀錄，核對時看得出是哪一組
+NAME = os.environ.get("MCP_NAME", "cxcxc-signup")
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s %(message)s",
+    format="%(asctime)s %(name)s %(message)s",
+    datefmt="%H:%M:%S",
     handlers=[logging.FileHandler("logs/mcp.log", encoding="utf-8"), logging.StreamHandler(sys.stderr)],
 )
-log = logging.getLogger("cxcxc-mcp")
+log = logging.getLogger(NAME)
 # 為什麼：MCP 套件每次連線也會寫一行，關掉之後，最後一行就是最近一次查詢
 logging.getLogger("mcp").setLevel(logging.WARNING)
 
-# 【2】建立 MCP 伺服器，名字從環境變數拿
-# 為什麼：AI 靠這個名字分辨是哪一台。兩組名字一樣時，AI 會找不到別組的工具
-mcp = MCPServer(os.environ.get("MCP_NAME", "cxcxc-signup"))
+# 【2】建立 MCP 伺服器
+# 注意：AI 工具分辨是哪一台，看的是 .mcp.json 裡的名字，兩邊寫一樣比較好核對
+mcp = MCPServer(NAME)
 
 
 # 【3】把查詢功能變成 AI 可以用的工具

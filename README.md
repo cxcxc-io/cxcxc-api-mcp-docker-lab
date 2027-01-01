@@ -28,6 +28,7 @@ cp -r steps/unit0/. .
 | `data.py` | 三筆假的報名資料，從這裡開始讀 |
 | `requirements.txt` | 要安裝的套件 |
 | `init.sql`、`pgadmin/` | 單元 2 用到：自動匯入假資料、pgAdmin 的連線設定 |
+| `exercises/` | 實作題要用的起始檔和驗收程式 |
 | `check.py` | 單元 3 用到：檢查兩個入口的答案是否一樣 |
 | `solution/` | 全部做完的樣子，卡住時對照用 |
 | `extra-token/` | 選讀：替服務加上 token，正式上線前要做的事 |
@@ -81,11 +82,11 @@ AI ─────→ mcp_server.py ┘
 | 欄位 | 意思 |
 |---|---|
 | `mcpServers` | 這個專案有哪些 MCP 伺服器 |
-| `cxcxc-signup` | 伺服器的名字，自己取 |
+| `cxcxc-signup` | 伺服器的名字，自己取。AI 工具靠它分辨是哪一台 |
 | `type` | 連線方式。`stdio` 是在同一台電腦直接啟動，`http` 是透過網路 |
 | `command`、`args` | 用什麼指令啟動：在 `cxcxc-mcp` 容器裡執行 `mcp_server.py stdio` |
 
-服務要先用 `docker compose up -d` 開起來，AI 工具才連得上。AI 有沒有真的查過，看 `logs/mcp.log`。
+服務要先用 `docker compose up -d` 開起來，再開一個新的對話，AI 工具才連得上。改過 `.mcp.json` 之後，也要開新的對話。AI 有沒有真的查過，看 `logs/mcp.log`。
 
 服務放上 EC2 之後，改用網址連線，名字用自己的組名：
 
@@ -96,7 +97,7 @@ AI ─────→ mcp_server.py ┘
 }
 ```
 
-兩組交換服務前先講好：一組叫 `group-a-signup`，一組叫 `group-b-signup`。主機 `.env` 的 `MCP_NAME` 和這裡的名字要一樣，AI 才分得出要查哪一組：
+兩組交換服務前先講好：一組叫 `group-a-signup`，一組叫 `group-b-signup`。這裡的名字要分得出是哪一組，AI 才知道要查誰的。主機 `.env` 的 `MCP_NAME` 也寫一樣，它會出現在 `logs/mcp.log`，核對時比較清楚：
 
 ```
 MCP_NAME=group-a-signup
@@ -118,6 +119,6 @@ MCP_NAME=group-a-signup
 
 - 沒有 token：知道網址的人都查得到。正式環境要先驗證身分，做法看 `extra-token/`。
 - 用 `http://` 連線：傳送過程沒有加密。正式環境要用 HTTPS。
-- pgAdmin 免登入：任何人連得到就能改資料。正式環境要設密碼，也不要對外開放。
+- pgAdmin 免登入：任何人連得到就能改資料，還能在資料庫容器裡執行指令。正式環境要設密碼，也不要對外開放。
 
-裡面的報名資料都是假的，請不要放進真實的個人資料。用完 EC2 記得終止，才不會繼續計費。
+裡面的報名資料都是假的，請不要放進真實的個人資料。EC2 當天練習完就終止，才不會繼續計費，也不會一直開著讓人連。
