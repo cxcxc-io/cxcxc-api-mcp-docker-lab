@@ -1,12 +1,12 @@
 {
   "mcpServers": {
-    "cxcxc-signup": {
+    "group-a-signup": {
       "type": "http",
-      "url": "http://你的EC2公開IP:8001/mcp"
+      "url": "http://A組的EC2公開IP:8001/mcp"
     },
     "group-b-signup": {
       "type": "http",
-      "url": "http://別組的EC2公開IP:8001/mcp"
+      "url": "http://B組的EC2公開IP:8001/mcp"
     }
   }
 }

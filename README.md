@@ -87,16 +87,16 @@ AI ─────→ mcp_server.py ┘
 
 服務要先用 `docker compose up -d` 開起來，AI 工具才連得上。AI 有沒有真的查過，看 `logs/mcp.log`。
 
-服務放上 EC2 之後，改用網址連線：
+服務放上 EC2 之後，改用網址連線，名字用自己的組名：
 
 ```json
-"cxcxc-signup": {
+"group-a-signup": {
   "type": "http",
   "url": "http://你的EC2公開IP:8001/mcp"
 }
 ```
 
-和別組交換服務時，兩組的 MCP 不能同名，不然 AI 會找不到別組的工具。在主機的 `.env` 加一行，換成自己的組名，再啟動：
+兩組交換服務前先講好：一組叫 `group-a-signup`，一組叫 `group-b-signup`。主機 `.env` 的 `MCP_NAME` 和這裡的名字要一樣，AI 才分得出要查哪一組：
 
 ```
 MCP_NAME=group-a-signup

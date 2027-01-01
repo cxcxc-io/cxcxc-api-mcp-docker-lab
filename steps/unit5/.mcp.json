@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "cxcxc-signup": {
+    "group-a-signup": {
       "type": "http",
       "url": "http://你的EC2公開IP:8001/mcp"
     }
