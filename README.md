@@ -113,6 +113,27 @@ MCP_NAME=group-a-signup
 | 收掉服務，資料保留 | `docker compose down` |
 | 收掉服務，資料也清掉重來 | `docker compose down -v` |
 
+## 重新打開 Codespace 後，打包失敗怎麼辦
+
+Codespace 停止後再打開，偶爾會遇到下面的情況：
+
+- 明明改過程式，跑起來卻是舊的樣子。
+- 打包時出現 `failed to extract layer`，後面寫著 `not found`。
+
+先執行 `docker compose up -d --build`，重新打包一次。如果還是失敗，就清掉打包的暫存檔和舊的映像檔，再重新下載：
+
+```
+docker compose down
+docker builder prune -af
+docker rmi -f cxcxc-api-mcp cxcxc-api python:3.12-slim
+docker pull python:3.12-slim
+docker compose up -d --build
+```
+
+- 第三行如果說找不到其中一個映像檔，不用管它，繼續往下做。
+- 資料庫的資料不會消失。注意 `docker compose down` 後面不要加 `-v`，那會把資料一起清掉。
+- 單元 1 還沒有 `compose.yaml`：跳過第一行，最後一行改成 `docker build -t cxcxc-api .`。
+
 ## 正式環境不要這樣做
 
 這個環境是為了方便學習，下面幾件事不要照搬到正式環境：
