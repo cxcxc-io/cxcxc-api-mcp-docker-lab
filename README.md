@@ -132,7 +132,8 @@ docker compose up -d --build
 
 - 第三行如果說找不到其中一個映像檔，不用管它，繼續往下做。
 - 資料庫的資料不會消失。注意 `docker compose down` 後面不要加 `-v`，那會把資料一起清掉。
-- 單元 1 還沒有 `compose.yaml`：跳過第一行，最後一行改成 `docker build -t cxcxc-api .`。
+- 做到單元 5 之後，第三行再加上 `你的帳號/cxcxc-api-mcp`，因為映像檔已經換成這個名字。
+- 單元 1 還沒有 `compose.yaml`，直接做清理步驟就好：第一行改成 `docker rm -f api1`，先刪掉舊的容器；最後一行改成 `docker build -t cxcxc-api .`，再重新執行 `docker run`。
 
 ## 正式環境不要這樣做
 
