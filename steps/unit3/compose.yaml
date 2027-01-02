@@ -1,4 +1,4 @@
-# 這個檔做什麼：一個指令把四個服務一起開起來
+# 這個檔做什麼：一個指令把三個服務一起開起來
 # 怎麼讀：從【1】照順序往下讀，先看資料庫，再看使用資料庫的服務
 
 # 專案名稱，網路和 volume 的名稱都會帶 cxcxc
@@ -48,7 +48,7 @@ services:
   # 【3】REST API：給人和程式用，打開 8000 埠
   cxcxc-api:
     build: .                                       # 用這個資料夾的 Dockerfile 打包
-    image: cxcxc-api-mcp
+    image: cxcxc-api
     environment:
       DB_HOST: cxcxc-db                            # 用服務名稱找資料庫，不是 localhost
       DB_PASSWORD: ${DB_PASSWORD}
@@ -59,30 +59,11 @@ services:
         condition: service_healthy                 # 等資料庫可以連線了才啟動
     restart: unless-stopped
 
-  # 【4】MCP：給 AI 用，打開 8001 埠
-  # 和 REST API 用同一個映像檔，只有啟動指令不同
-  cxcxc-mcp:
-    build: .
-    image: cxcxc-api-mcp
-    command: python mcp_server.py
-    environment:
-      TZ: Asia/Taipei                              # 紀錄用台灣時間，核對時才對得上
-      DB_HOST: cxcxc-db
-      DB_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - ./logs:/app/logs                           # 紀錄放在專案的 logs 資料夾，直接打開就能看
-    ports:
-      - "8001:8001"
-    depends_on:
-      cxcxc-db:
-        condition: service_healthy
-    restart: unless-stopped
-
-# 【5】資料庫的資料放這裡
+# 【4】資料庫的資料放這裡
 volumes:
   db-data:
 
-# 【6】pgAdmin 用的密碼檔，內容從 .env 帶入
+# 【5】pgAdmin 用的密碼檔，內容從 .env 帶入
 # 格式：主機:埠:資料庫:帳號:密碼
 configs:
   pgpass:

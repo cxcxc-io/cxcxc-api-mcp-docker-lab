@@ -1,5 +1,5 @@
 """
-單元 3 實作題的驗收程式
+單元 4 實作題的驗收程式
 這個檔做什麼：用同一門課，從 REST API 和 MCP 各查一次候補人數，看答案一不一樣
 怎麼執行：docker compose exec cxcxc-mcp python check_waitlist.py
 """

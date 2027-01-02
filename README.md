@@ -12,7 +12,7 @@
 4. 跟著影片，每個單元先用一行指令把那個單元的檔案帶進來，數字換成單元編號：
 
 ```
-cp -r steps/unit0/. .
+cp -r steps/unit1/. .
 ```
 
 程式不用自己打。你要動手的是把它們組成一套服務：開起來、接起來、搬上雲端、驗證。
@@ -27,9 +27,9 @@ cp -r steps/unit0/. .
 | `prompts.md` | 每個單元可以貼給 AI 的 prompt 和對照重點 |
 | `data.py` | 三筆假的報名資料，從這裡開始讀 |
 | `requirements.txt` | 要安裝的套件 |
-| `init.sql`、`pgadmin/` | 單元 2 用到：自動匯入假資料、pgAdmin 的連線設定 |
+| `init.sql`、`pgadmin/` | 單元 3 用到：自動匯入假資料、pgAdmin 的連線設定 |
 | `exercises/` | 實作題要用的起始檔和驗收程式 |
-| `check.py` | 單元 3 用到：檢查兩個入口的答案是否一樣 |
+| `check.py` | 單元 4 用到：檢查兩個入口的答案是否一樣 |
 | `solution/` | 全部做完的樣子，卡住時對照用 |
 | `extra-token/` | 選讀：替服務加上 token，正式上線前要做的事 |
 
@@ -132,8 +132,8 @@ docker compose up -d --build
 
 - 第三行如果說找不到其中一個映像檔，不用管它，繼續往下做。
 - 資料庫的資料不會消失。注意 `docker compose down` 後面不要加 `-v`，那會把資料一起清掉。
-- 做到單元 5 之後，第三行再加上 `你的帳號/cxcxc-api-mcp`，因為映像檔已經換成這個名字。
-- 單元 1 還沒有 `compose.yaml`，直接做清理步驟就好：第一行改成 `docker rm -f api1`，先刪掉舊的容器；最後一行改成 `docker build -t cxcxc-api .`，再重新執行 `docker run`。
+- 做到單元 6 之後，第三行再加上 `你的帳號/cxcxc-api-mcp`，因為映像檔已經換成這個名字。
+- 單元 2 還沒有 `compose.yaml`，直接做清理步驟就好：第一行改成 `docker rm -f api1`，先刪掉舊的容器；最後一行改成 `docker build -t cxcxc-api .`，再重新執行 `docker run`。
 
 ## 正式環境不要這樣做
 
